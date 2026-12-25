@@ -2534,7 +2534,8 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
       const others = Object.keys(ch.presenceState()).filter(k => k > id).sort();
       if (!others.length) return;
       me.asked = Date.now(); // the lower id invites, so only one side starts the match
-      send(ch, 'invite', {from: id, to: others[Math.floor(Math.random() * others.length)]});
+      const target = others[0];
+      send(ch, 'invite', {from: id, to: target});
     };
     ch.on('presence', {event: 'sync'}, look)
       .on('broadcast', {event: 'invite'}, async ({payload}) => {
@@ -2578,7 +2579,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     const ch = db.channel(room, {config: {presence: {key: id}}});
     const d = duel = {ch, first, live: false, known: new Map()};
     say('Opponent found! Connecting…');
-    d.wait = setTimeout(() => end(null, 'The other player did not connect. Press Play to try again.'), 8000);
+    d.wait = setTimeout(() => end(null, 'The other player did not connect. Press Play to try again.'), 20000);
     const on = (event, fn) => ch.on('broadcast', {event}, ({payload}) => { if (duel === d && d.live) fn(payload); });
     on('state', p => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.y = p.r; });
     on('build', applyBuild);
