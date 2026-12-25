@@ -49,8 +49,8 @@ button:not(:disabled):hover{scale:1.12;filter:brightness(1.12);z-index:2}
 #lb-play-box div{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:40px}
 #lb-change{position:absolute;left:42px;top:80px;width:184px;height:42px;font-size:22px;background:#1690e0!important}
 #lb-play{position:absolute;left:14px;top:138px;width:240px;height:64px;font-size:40px}
-#lb-emote,#lb-squad{top:682px;height:32px;font-size:16px;border:2px solid #2b6be0}
-#lb-emote{left:980px;width:104px}#lb-squad{left:1092px;width:180px}
+#lb-emote{top:682px;height:32px;font-size:16px;border:2px solid #2b6be0}
+#lb-emote{left:1092px;width:180px}#lb-list{max-height:330px;overflow:auto}#lb-nick{width:100%;background:none;border:0;border-bottom:1px dashed #fff8;color:inherit;font:inherit;text-align:center;text-shadow:inherit;cursor:text}#lb-name{pointer-events:auto;z-index:3}
 #lb-foot{left:-1000px;right:-1000px;top:676px;height:600px;background:#06105a}
 #lb-toast{left:440px;top:560px;width:400px;text-align:center;font-size:22px;text-shadow:0 2px 4px #000;pointer-events:none}
 #lb-skin{position:absolute;touch-action:none;cursor:grab}
@@ -65,12 +65,12 @@ button:not(:disabled):hover{scale:1.12;filter:brightness(1.12);z-index:2}
   <nav class="lb-nav"><button class="on">PLAY</button><button>BATTLE PASS</button><button>COMPETE</button><button>LOCKER</button><button>ITEM SHOP</button><button>CAREER</button><button>BUCKS</button></nav>
   <button id="lb-bucks" aria-label="Bucks"><img src="data:image/png;base64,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" alt="" width="26" height="26" style="vertical-align:-6px"> 0</button>
   <button id="lb-gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" style="vertical-align:-4px"><path d="M3 5h18v3H3zM3 10.500h18v3H3zM3 16h18v3H3z"/></svg></button>
-  <div id="lb-quests" class="lb-panel"><h2>CHAPTER 1</h2><h1>SEASON 1</h1><div style="font-size:21px">LEVEL 1</div><div id="lb-bar"></div>
-    <div style="color:#6fe0ff;font-size:17px">QUICK CHALLENGES</div><div id="lb-list"></div><button id="lb-cycle">CYCLE</button></div>
+  <div id="lb-quests" class="lb-panel"><h2>CHAPTER 1</h2><h1>SEASON 1</h1><div id="lb-level" style="font-size:21px">LEVEL 1</div><div id="lb-bar"></div>
+    <div style="color:#6fe0ff;font-size:17px">QUICK CHALLENGES</div><div id="lb-list"></div></div>
   <button class="lb-plus" aria-label="Invite friend" style="left:385px"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="vertical-align:-4px"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button><button class="lb-plus" aria-label="Invite friend" style="left:858px"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="vertical-align:-4px"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button><button class="lb-plus" aria-label="Invite friend" style="left:928px"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="vertical-align:-4px"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button>
-  <div id="lb-name">Dylan<span>Not Ready</span></div>
+  <div id="lb-name"><input id="lb-nick" maxlength="16" aria-label="Your name" spellcheck="false" autocomplete="off"><span>Not Ready</span></div>
   <div id="lb-play-box" class="lb-panel"><div id="lb-mode">FREEBUILD</div><button id="lb-change">CHANGE</button><button id="lb-play" class="lb-yellow">PLAY!</button></div>
-  <button id="lb-emote">EMOTE</button><button id="lb-squad">SQUAD FORMATION</button>
+  <button id="lb-emote">EMOTE</button>
   <div id="lb-toast" role="status"></div>
 </div></div>
 <script>
@@ -682,12 +682,14 @@ function look(dx, dy) {
 }
 // The mouse locks on any click or key press (Esc frees it); dragging also works
 function lockMouse() {
+  if (document.querySelector('#inv:not([hidden])')) return;
   if (document.pointerLockElement === el || !el.requestPointerLock) return;
   try { const r = el.requestPointerLock(); if (r) r.catch(() => {}); } catch (err) {}
 }
 addEventListener('mousedown', e => { if (e.button < 3) lockMouse(); });
 addEventListener('keydown', e => { if (e.code !== 'Escape') lockMouse(); });
 const lockHint = document.createElement('div');
+lockHint.id = 'lockhint';
 lockHint.textContent = 'Click to lock the mouse · Esc to free it';
 lockHint.style.cssText = 'position:fixed;left:50%;top:74%;transform:translateX(-50%);padding:8px 16px;background:#000a;color:#fff;font:700 15px system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:5';
 document.body.appendChild(lockHint);
@@ -964,6 +966,7 @@ function selectPiece(n) {
 document.querySelectorAll('.piece').forEach(b => b.onclick = () => selectPiece(+b.dataset.piece));
 
 function equip(n) {
+  if (window.gone && gone.has(n)) return;
   if (n !== item || building) drawT = 0; // play the pull-out
   endEdit(false);
   piece = -1; quarter = 0; showPiece();
@@ -1351,7 +1354,7 @@ function targetWall() {
 }
 function swapWall(spot, wall, mask) {
   const next = wallModel(mask, wall.userData.kind);
-  next.position.copy(wall.position); next.rotation.y = wall.rotation.y;
+  next.position.copy(wall.position); next.rotation.y = wall.rotation.y; next.userData.dmg = wall.userData.dmg;
   scene.remove(wall); scene.add(next); built.set(spot, next);
 }
 // Scroll down on an edited wall (or while editing) puts it back to full
@@ -1815,7 +1818,7 @@ equip(0);
 {
   const menu = document.getElementById('gamemenu');
   const isOpen = () => menu.classList.contains('open');
-  const busy = () => document.getElementById('loading') || document.querySelector('#bigmap.open');
+  const busy = () => document.getElementById('loading') || document.querySelector('#bigmap.open, #inv:not([hidden])');
   function show(on) {
     menu.classList.toggle('open', on);
     document.getElementById('credits').classList.remove('open');
@@ -1850,15 +1853,20 @@ equip(0);
     addEventListener(type, e => { if (isOpen()) e.stopImmediatePropagation(); }, {capture: true, passive: true});
   [...menu.querySelectorAll('button')].find(b => b.textContent === 'CREDITS').onclick = e => {
     e.currentTarget.blur();
-    document.getElementById('credits').classList.add('open');
+    alert('Made By Dylan!');
   };
   const hover = new Audio('data:audio/ogg;base64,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klqMJaXWYqy1lJRajLUWAABQ4AAAEGCDpsTiAIWGrAQAogAAEGMQYgxCg4xSjEFoDFKKOQiRUow5JyVSijHnpGSOOSchpYw556CUFEIoJaWWQgilpJRaAQAABQ4AAAE2aEosDlBoyIoAIAoAADAGMYYYQ9AxKZ2UyEEmJZPQOAcpdZQySqXEEmNGqcRWYoygc5RCShmlEmNpMaNUYgyxFAAAduAAAHZgIRQashIAyAMAQIxRijHnnDMIMeWcc84ZhBRzzjnnFGOMOeecc4oxxpxzzjnmnHPOQQghc8455yCE0DnnHIQQQuiccw5CCCF0zjkHIYQQOuecgxBCCAUAABU4AAAE2CiyOcFIUKEhKwGAPAAAwBilnINQSqMUYxBKSalRijEIpaRUOQehlJRaq5yDUEpKrXUQSkmptRg7CKWk1FqMpZSUYowx11BKSy3GWHNqLcYYc805pRZjrTXnXAAA7oIDANiBjSKbE4wEFRqyEgDIAwBAEFKKMcYYQwoxxphjziGkFGOMMecUY4w55pxzSjHGmHPOOcaYc8455xxjjDnnnHOOMeacc845x5xzzjnnnGPOOeecc84x55xzzjnnBAAAFTgAAATYKLI5wUhQoSErAYBwAACACOg455xzzjk3DmKttdZaa601clBrrbXWWmutqdZaa6211lprTbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211loAkG+FA4D/g40zrCSdFY4GFxqyEgAIBwAAjGHMQeeggw5Cw5RzEEIIIYQQGqYglBJCKaWklEEnJaVSUkoppcxBKSmVklJKqXVSUmotpdZai62TklJLKaXWWosdhFRSaq212GLrIKSUUmuttRhjKCW11lqLMcYYQykptdZajDHWWEppqbUYY4wxxlJSSq3FGGOMMZaUWoutxRhjjLWk1FpsMcYaY40FAHA3OABAJNg4w0rSWeFocKEhKwGAkAAABCHGnHPOOegchBApxZhzzjkHIYQQIqUYc8455yCEEELGmHPOQQghhBBCyBhzzjkIIYQQQgidc85BCCGEEEIIoXPOOQghhBBCCCF0zkEIIYQQQgghhM45CCGEEEIIIYTQQQghhBBCCCGEEjoIIYQQQgghhBBCCCGEEEIIIYRQSgghhBBCCCGEEEIoIYQQQgghhBJCKCGEEEIIIZQQQgmhhBBCCCGEUkoooZQQQgghhFBKKCWEUgAAwIEDAECAEXSSUWURNppw4QEoNGQlAEAGAIBAjTX2FmtklHKQSsslQko5KbGXSinlILQaM6WMUoxqyRhTSjGJuYQOKaSkltA5pZBRlFJLJYQIQWk5xhg7xgAAABAEABiIkJlAoAAKDGQAwAFCghQAUFhg6BguAgJyCRkFBoVjwjnptAEACEJkhkhELAaJCdVAUTEdACwuMOQDQIbGRtrFBXQZ4IIu7joQQhCCEMTiAApIwMEJNzzxhifc4ASdolIHAQAAAACAAAAPAADJBhAREc0cR4fHB0iIyAhJickJSgAAAAAAAAHABwBAkgJEREQzx9Hh8QESIjJCUmJyghIAAAAAAAAAAAAEBAQAAAAAAAIAAAAEBE9nZ1MABOsDAAAAAAAA+aMb0AIAAABlFaEEBUdFPtk4DDLVm12p6vuDxStOHdmhHktJqUIKTHQ88MNnByb7bx7ed6ycqDzud281dHjn1Ubz/1b5qYu9hbl/51paTr1LeaQX/4r5CgDcpvuLYuc5RgrUmTPAIjapf3nlODcNeKufwYXgHowmdhoeZzZuvV76ETYuo8jZ/L01eHcoDoS9TkPbUmQu7brJpz/CJQDEnp8/bWUuuoEcyP8bw4bVVaO81AgjRK6/Wv+626yb+/G08eG9/Eqo9r+ZSWUOJCOhJN3/V8sr1tdDtd/PANqI/AzH7MWAiLQmybtJO8+vXr2asfP8o4CeJBERSiQpACiv2qvdyy6uF7Xlo6cerT29j2yz2d/aM/RTSjQvlkPONWFeDuHuXMe6Ktcfq+siWyxoLsVkGFjK3tcs9Men3eqchgW770NK/6i0uYKXJzlX4WNNm5gy2GBE0xOpxczGXJ9/ZT+LYHbvybeR7tSwky2x7c1LZqSUTqeJpPkbjey99HQLqpG5j8TSEsbVAEAnC9serPA7whDQ8rSl4Xzag8LzouU+8CxhoOjL7UwYTnOR5y/T7M2+cQB+VfzvrLxwAE+oGY/BogBANAAAAAAAUa1Pld3eP/ln3+3SPZXnrQPpTq3926m1K9SDLOgYKQaOAA==');
-  [...menu.querySelectorAll('button')].find(b => b.textContent === 'SETTINGS').onmouseenter = () => {
+  let last = null;
+  addEventListener('mouseover', e => {
+    const over = e.target.closest && e.target.closest('button:not(:disabled), .row:not(.off), #inv figure, #lb-nick');
+    if (over === last) return;
+    last = over;
+    if (!over) return;
     if (window.hoverSounds && !hoverSounds()) return;
     hover.currentTime = 0;
     hover.volume = window.sfx ? sfx() : 1;
     hover.play().catch(() => {});
-  };
+  }, true);
   [...menu.querySelectorAll('button')].find(b => b.textContent === 'SETTINGS').onclick = e => {
     e.currentTarget.blur();
     document.getElementById('settings').classList.add('open');
@@ -1913,7 +1921,11 @@ equip(0);
     if (!first) return false;
     let top = first.object;
     while (top && top !== dummy) top = top.parent;
-    if (!top) return Math.hypot(first.point.x - player.position.x, first.point.z - player.position.z) < 9; // wall
+    if (!top) { // a wall or other build
+      const close = Math.hypot(first.point.x - player.position.x, first.point.z - player.position.z) < 9;
+      if (close && item === 0) window.hitBuild(first.object, first.point);
+      return close;
+    }
     if (Math.hypot(player.position.x - dummy.position.x, player.position.z - dummy.position.z) > range) return false;
     let part = first.object;
     while (part && part !== dummy) part = part.parent;
@@ -1934,7 +1946,7 @@ equip(0);
   }
   // pickaxe: lands on each chop
   const swingSound = playSwing;
-  playSwing = () => { if (hit(20, 5)) playClip('chop'); else swingSound(); };
+  playSwing = () => { if (window.quest) quest('swing'); if (hit(20, 5)) playClip('chop'); else swingSound(); };
   // guns: hold left click. damage and seconds between shots for slots 1 to 3
   const GUNS = {1: [30, 0.18], 2: [95, 0.95], 3: [17, 0.09]};
   let lastShot = 0;
@@ -2099,7 +2111,7 @@ placeWall = () => {
     const {x, y, z} = wallGhost.position, turned = wallGhost.rotation.y, key = x + ',' + z + ',' + turned + (y ? ',' + y : '');
     if (built.has(key)) return;
     const w = wallModel(0, matIndex); w.position.set(x, y, z); w.rotation.y = turned;
-    scene.add(w); built.set(key, w);
+    scene.add(w); built.set(key, w); if (window.quest) quest('build');
     return;
   }
   if (piece < 1) return wallPlace();
@@ -2107,7 +2119,7 @@ placeWall = () => {
   if (pieces.has(key) || (!matIndex && !cells)) return;
   const m = pieceModel(piece, matIndex);
   m.position.set(s.x, s.y + 0.05, s.z); m.rotation.y = s.turn; m.userData = {type: piece, kind: matIndex};
-  scene.add(m); pieces.set(key, m);
+  scene.add(m); pieces.set(key, m); if (window.quest) quest('build');
 };
 addEventListener('keydown', e => { if (e.code === 'KeyR' && !e.repeat && piece === 2) quarter = (quarter + 1) % 4; });
 window.groundAt = (x, z, y) => {
@@ -2288,7 +2300,7 @@ function lookPiece(filter) {
 }
 function setEdit(key, m, edit) {
   const next = pieceModel(m.userData.type, m.userData.kind || 0, edit);
-  next.position.copy(m.position); next.rotation.y = m.rotation.y; next.userData = {type: m.userData.type, kind: m.userData.kind, edit};
+  next.position.copy(m.position); next.rotation.y = m.rotation.y; next.userData = {type: m.userData.type, kind: m.userData.kind, edit, dmg: m.userData.dmg};
   scene.remove(m); scene.add(next); pieces.set(key, next);
 }
 function openPiece(key, m) {
@@ -2383,6 +2395,9 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     const held = document.querySelector('#held b');
     if (held && left[item] !== undefined) held.textContent = left[item];
   };
+  window.ammoStock = (n, v) => { if (v !== undefined) { left[n] = v; showAmmo(n); const h = document.querySelector('#held b'); if (h && item === n) h.textContent = v; } return left[n]; };
+  window.ammoIcon = n => AMMO_ICONS[n];
+  window.drawInv = () => { if (!box.hidden) draw(); };
   window.useAmmo = n => { // one per shot; false when empty
     if (!left[n]) return false;
     left[n]--; showAmmo(n);
@@ -2397,8 +2412,8 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     const look = i => 'style="--c:' + slots[i].style.getPropertyValue('--c') + '"' + (i === item ? ' class="on"' : '');
     box.innerHTML =
       section('Traps &amp; Resources', [...document.querySelectorAll('.mat')].map((m, i) => cell(m.querySelector('img').outerHTML, m.querySelector('b').textContent, 'title="' + MATERIALS[i] + '"')).join('')) +
-      section('Ammo', [1, 2, 3].map(i => cell('<img alt="" src="' + AMMO_ICONS[i] + '">', left[i], i === item ? 'class="on"' : '')).join('')) +
-      section('Equipment', slots.map((s, i) => cell(icon(i), AMMO[i], look(i))).join(''));
+      section('Ammo', [1, 2, 3].map(i => cell('<img alt="" src="' + AMMO_ICONS[i] + '">', left[i], 'data-d="a:' + i + '"' + (i === item ? ' class="on"' : ''))).join('')) +
+      section('Equipment', slots.map((s, i) => window.gone && gone.has(i) ? cell('', '') : cell(icon(i), AMMO[i], look(i) + (i ? ' data-d="e:' + i + '"' : ''))).join(''));
   }
   addEventListener('keydown', e => {
     if (e.code === 'Escape') box.hidden = true;
@@ -2419,19 +2434,49 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   const fit = () => document.documentElement.style.setProperty('--lb', Math.min(innerWidth / 1280, innerHeight / 720));
   addEventListener('resize', fit); fit();
 
-  const QUESTS = [
-    [['Consume Foraged Items', 5], ['Eliminate opponents', 3], ['Deal damage with Scoped weapons', 200], ['Shotgun Eliminations', 1], ['Place Top 10', 1]],
-    [['Place walls', 50], ['Edit builds', 10], ['Swing your pickaxe', 100], ['Use a Med Kit', 1], ['Travel distance', 500]]];
-  let set = 0;
-  const quests = () => q('lb-list').innerHTML = QUESTS[set].map(([n, max]) =>
-    '<div class="lb-q"><span>' + n + '<b>10K XP</b></span><span>0 / ' + max + '</span></div>').join('');
+  // quests repeat forever: each finish is 10K XP, every 30K XP is a level
+  const QUESTS = {swing: ['Swing your pickaxe', 50], build: ['Place builds', 20], broke: ['Break builds', 5], heal: ['Use Med Kits or Shields', 2], elim: ['Eliminate opponents', 1], walk: ['Travel distance', 500]};
+  let save = {xp: 0, p: {}}, nick = 'Player#0002';
+  try { save = JSON.parse(localStorage.getItem('quests')) || save; nick = localStorage.getItem('nick') || nick; } catch (e) {}
+  const level = () => 1 + Math.floor(save.xp / 30000);
+  const quests = () => {
+    q('lb-level').textContent = 'LEVEL ' + level();
+    q('lb-bar').innerHTML = '<div style="height:100%;background:#6fe0ff;width:' + (save.xp % 30000) / 300 + '%"></div>';
+    q('lb-list').innerHTML = Object.entries(QUESTS).map(([k, [n, max]]) => '<div class="lb-q"><span>' + n + '<b>10K XP</b></span><span>' + Math.floor(save.p[k] || 0) + ' / ' + max + '</span></div>').join('');
+  };
+  const pop = document.createElement('div');
+  pop.style.cssText = 'position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:60;padding:8px 18px;background:#000c;color:#ffe93d;font:700 18px system-ui,sans-serif;pointer-events:none';
+  pop.hidden = true; document.body.appendChild(pop);
+  let popTimer;
+  window.quest = (k, n = 1) => {
+    const [name, max] = QUESTS[k], before = level();
+    save.p[k] = (save.p[k] || 0) + n;
+    if (save.p[k] >= max) {
+      save.p[k] -= max; save.xp += 10000;
+      pop.textContent = level() > before ? 'LEVEL UP! Level ' + level() : 'Quest complete: ' + name + ' +10K XP';
+      pop.hidden = false; clearTimeout(popTimer); popTimer = setTimeout(() => pop.hidden = true, 2500);
+    }
+    try { localStorage.setItem('quests', JSON.stringify(save)); } catch (e) {}
+    quests();
+  };
   quests();
-  q('lb-cycle').onclick = () => { set = (set + 1) % QUESTS.length; quests(); };
+  let was = null;
+  setInterval(() => {
+    const p = player.position, d = was ? Math.hypot(p.x - was.x, p.z - was.z) : 0;
+    was = {x: p.x, z: p.z};
+    if (!window.inLobby && d > 0.5 && d < 30) quest('walk', d);
+  }, 500);
+  q('lb-nick').value = nick;
+  q('lb-nick').onchange = e => {
+    e.target.value = e.target.value.trim() || 'Player#0002';
+    try { localStorage.setItem('nick', e.target.value); } catch (err) {}
+    e.target.blur();
+  };
 
   let timer;
   const toast = text => { q('lb-toast').textContent = text; clearTimeout(timer); timer = setTimeout(() => q('lb-toast').textContent = '', 1600); };
-  for (const b of lobby.querySelectorAll('.lb-nav button:not(.on), #lb-friends, #lb-bucks, #lb-emote, #lb-squad, .lb-plus'))
-    b.onclick = () => toast(b.id === 'lb-friends' ? '0 friends online' : b.id === 'lb-bucks' ? 'You have 0 Bucks' : 'Coming soon');
+  for (const b of lobby.querySelectorAll('.lb-nav button:not(.on), #lb-friends, #lb-bucks, .lb-plus, #lb-emote'))
+    b.onclick = () => toast(b.id === 'lb-friends' ? '0 friends online' : b.id === 'lb-bucks' ? 'You have 0 Bucks' : '');
   let chosen = 0;
   q('lb-change').onclick = () => {
     chosen = 1 - chosen;
@@ -2589,6 +2634,106 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   };
 }
 </script>
+<style>body.inv-open #mapbox,body.inv-open #lockhint{display:none!important}#bar .slot.gone :is(img,svg,b){visibility:hidden}#inv figure[data-d]{cursor:grab;touch-action:none}</style>
+<script>
+// ===== Build health, dropping and picking up items =====
+{
+  const float = css => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;z-index:21;pointer-events:none;' + css; el.hidden = true; document.body.appendChild(el); return el; };
+  const hpBar = float('width:120px;height:12px;background:#000b;border:2px solid #fff;transform:translate(-50%,-50%)');
+  let at = null, target = null, until = 0;
+  window.hitBuild = (part, point) => {
+    for (const map of [built, pieces]) for (const [key, m] of map) {
+      let p = part;
+      while (p && p !== m) p = p.parent;
+      if (!p) continue;
+      const max = [100, 160, 210][m.userData.kind || 0];
+      m.userData.dmg = (m.userData.dmg || 0) + 30;
+      at = point.clone(); target = m; until = performance.now() + 3000;
+      hpBar.innerHTML = '<div style="height:100%;background:#35d62f;width:' + Math.max(0, 100 - m.userData.dmg / max * 100) + '%"></div>';
+      if (m.userData.dmg >= max) { endEdit(false); closePiece(false); scene.remove(map.get(key)); map.delete(key); target = null; if (window.quest) quest('broke'); }
+      return;
+    }
+  };
+  (function follow() {
+    requestAnimationFrame(follow);
+    const p = at && at.clone().project(camera);
+    hpBar.hidden = !target || !target.parent || window.inLobby || performance.now() > until || p.z > 1;
+    if (!hpBar.hidden) { hpBar.style.left = (p.x + 1) / 2 * innerWidth + 'px'; hpBar.style.top = (1 - p.y) / 2 * innerHeight + 'px'; }
+  })();
+
+  const box = document.getElementById('inv'), drops = new Map(), slots = () => document.querySelectorAll('#bar .slot');
+  const NAMES = ['', 'AR', 'Pump', 'SMG', 'Med Kit', 'Shield Potion'], AMMO_NAMES = ['', 'Rifle ammo', 'Shells', 'Light ammo'];
+  window.gone = new Set();
+  const sync = () => { slots().forEach((s, i) => s.classList.toggle('gone', gone.has(i))); drawInv(); };
+  window.spawnDrop = d => {
+    let src = d.t === 'a' ? ammoIcon(d.n) : null;
+    if (!src) {
+      const icon = slots()[d.n].querySelector('img, svg');
+      if (icon.tagName === 'IMG') src = icon.src;
+      else { const c = icon.cloneNode(true); c.setAttribute('width', 128); c.setAttribute('height', 128); src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(c)); }
+    }
+    const mesh = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.TextureLoader().load(src)}));
+    mesh.scale.set(1.4, 1.4, 1); mesh.position.set(d.x, d.y + 0.8, d.z); scene.add(mesh);
+    drops.set(d.id, {...d, mesh});
+  };
+  window.removeDrop = id => { const d = drops.get(id); if (d) { scene.remove(d.mesh); drops.delete(id); } };
+  function dropIt(code) {
+    const [t, num] = code.split(':'), n = +num;
+    let c = 1;
+    if (t === 'a') { c = ammoStock(n); if (!c) return; ammoStock(n, 0); }
+    else if (n > 3) { c = itemStock(n); if (!c) return; itemStock(n, 0); }
+    else { gone.add(n); if (item === n) equip(0); }
+    const x = player.position.x - Math.sin(yaw) * 4, z = player.position.z - Math.cos(yaw) * 4, g = groundAt(x, z, player.position.y + 1);
+    const d = {id: Math.random().toString(36).slice(2), t, n, c, x, z, y: g > -100 ? g : player.position.y};
+    spawnDrop(d); if (window.onDrop) onDrop(d); sync();
+  }
+  const canTake = d => d.t === 'a' || d.n > 3 || gone.has(d.n);
+  const nearest = () => !window.inLobby && [...drops.values()].find(d => canTake(d) && Math.hypot(d.x - player.position.x, d.z - player.position.z) < 5 && Math.abs(d.y - player.position.y) < 4);
+  const tip = float('left:50%;top:66%;transform:translateX(-50%);padding:6px 14px;background:#000b;color:#fff;font:700 16px system-ui,sans-serif');
+  setInterval(() => { const d = nearest(); tip.hidden = !d || !box.hidden; if (d) tip.textContent = 'E  Pick up ' + (d.t === 'a' ? AMMO_NAMES : NAMES)[d.n] + (d.c > 1 ? ' x' + d.c : ''); }, 100);
+
+  let over = null, drag = null;
+  box.addEventListener('pointerover', e => over = e.target.closest('figure[data-d]'));
+  box.addEventListener('pointerleave', () => over = null);
+  box.addEventListener('pointerdown', e => {
+    const f = e.target.closest('figure[data-d]');
+    if (!f || e.button !== 0) return;
+    e.preventDefault();
+    const ghost = f.querySelector('img, svg').cloneNode(true);
+    ghost.style.cssText = 'position:fixed;z-index:50;width:64px;height:64px;pointer-events:none;transform:translate(-50%,-50%);left:' + e.clientX + 'px;top:' + e.clientY + 'px';
+    document.body.appendChild(ghost);
+    drag = {code: f.dataset.d, ghost};
+  });
+  addEventListener('pointermove', e => { if (drag) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; } }, true);
+  addEventListener('pointerup', e => {
+    if (!drag) return;
+    drag.ghost.remove();
+    const code = drag.code; drag = null;
+    if (!box.hidden && !box.contains(document.elementFromPoint(e.clientX, e.clientY))) dropIt(code);
+  }, true);
+  // while the inventory is open, clicks outside it don't shoot, build or turn the camera
+  for (const type of ['mousedown', 'pointerdown']) addEventListener(type, e => { if (!box.hidden && !box.contains(e.target)) e.stopImmediatePropagation(); }, true);
+  addEventListener('keydown', e => {
+    if (!box.hidden && e.code === 'KeyX') { e.preventDefault(); e.stopImmediatePropagation(); if (over && over.isConnected && !e.repeat) { dropIt(over.dataset.d); over = null; } return; }
+    const d = e.code === 'KeyE' && !e.repeat && nearest();
+    if (!d) return;
+    e.stopImmediatePropagation();
+    if (d.t === 'a') ammoStock(d.n, ammoStock(d.n) + d.c);
+    else if (d.n > 3) itemStock(d.n, itemStock(d.n) + d.c);
+    else gone.delete(d.n);
+    removeDrop(d.id); if (window.onTake) onTake(d.id); sync();
+  }, true);
+  new MutationObserver(() => {
+    const open = !box.hidden;
+    if (open === document.body.classList.contains('inv-open')) return;
+    document.body.classList.toggle('inv-open', open);
+    if (open) { mining = aiming = false; if (document.pointerLockElement) document.exitPointerLock(); }
+    else { if (drag) { drag.ghost.remove(); drag = null; } if (!window.inLobby && !document.querySelector('#gamemenu.open')) lockMouse(); }
+  }).observe(box, {attributes: true, attributeFilter: ['hidden']});
+  const refill = window.refillItems;
+  window.refillItems = () => { for (const id of [...drops.keys()]) removeDrop(id); gone.clear(); refill(); sync(); };
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>.lb-red{background:#e0261c!important;color:#fff!important}
 #duel-msg{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;padding:8px 18px;background:#000c;color:#fff;font:700 18px system-ui,sans-serif;text-align:center;pointer-events:none}</style>
@@ -2620,7 +2765,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     if (!db) return say('Could not load the online service. Check your internet.', 4000);
     const ch = db.channel('matchmaking', {config: {presence: {key: id}}});
     const me = queue = {ch, asked: 0};
-    button(true); say('Waiting for an opponent…');
+    button(true); say('Waiting for an opponent…'); health(100, 100);
     const matched = (room, first) => { stopQueue(); startDuel(room, first); };
     const look = () => {
       if (queue !== me || Date.now() - me.asked < 3000) return;
@@ -2663,7 +2808,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     if (!data) return duel.known.delete(key);
     const [x, y, z, turn, u] = JSON.parse(data);
     const m = key[0] === 'w' ? wallModel(u.mask, u.kind) : pieceModel(u.type, u.kind || 0, u.edit);
-    if (key[0] === 'p') m.userData = u;
+    if (key[0] === 'p') m.userData = u; else if (u.dmg) m.userData.dmg = u.dmg;
     m.position.set(x, y, z); m.rotation.y = turn;
     scene.add(m); map.set(k, m); duel.known.set(key, data);
   }
@@ -2677,12 +2822,14 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     on('state', p => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.y = p.r; if (window.oppPose && p.q) oppPose(p.q); });
     on('shot', p => p.list.forEach(([a, b]) => window.drawBullet(a, b)));
     on('build', applyBuild);
+    on('drop', p => window.spawnDrop(p));
+    on('take', p => window.removeDrop(p.id));
     on('hit', ({damage}) => {
       const v = window.vitals, soak = Math.min(v.shield, damage);
       health(Math.max(0, v.hp - (damage - soak)), v.shield - soak);
       if (!v.hp) lose();
     });
-    on('lost', () => end(true, 'Victory Royale! +100 V-Bucks'));
+    on('lost', () => (quest('elim'), end(true, 'Victory Royale! +100 V-Bucks')));
     ch.on('presence', {event: 'sync'}, () => {
       if (duel !== d) return;
       const count = Object.keys(ch.presenceState()).length;
@@ -2700,6 +2847,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     dummy.position.set(5, 7.2, -9 * side); scene.add(dummy);
     window.oppHit = damage => send(d.ch, 'hit', {damage});
     window.onShot = list => send(d.ch, 'shot', {list});
+    window.onDrop = p => send(d.ch, 'drop', p); window.onTake = drop => send(d.ch, 'take', {id: drop});
     d.loop = setInterval(() => {
       const p = player.position;
       if (p.y < -30) return lose();
@@ -2724,7 +2872,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   function end(won, text) {
     const d = duel;
     if (!d) return;
-    duel = null; window.oppHit = window.onShot = null;
+    duel = null; window.oppHit = window.onShot = window.onDrop = window.onTake = null; document.getElementById('inv').hidden = true;
     clearTimeout(d.wait); clearInterval(d.loop); db.removeChannel(d.ch);
     if (won) try { localStorage.setItem('vbucks', bucks() + 100); } catch (e) {}
     if (!window.inLobby) {
@@ -2758,32 +2906,35 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     [shield, hp].forEach((v, i) => { bars[i].style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)'; texts[i].textContent = v; });
     document.getElementById('hud').setAttribute('aria-label', 'Shield ' + shield + ', health ' + hp);
   };
-  const START = {4: 3, 5: 2}, left = {...START};
+  const START = {4: 1, 5: 2}, left = {...START};
   const show = n => {
     AMMO[n] = String(left[n]);
     const count = document.querySelectorAll('#bar .slot')[n].querySelector('b'), held = document.querySelector('#held b');
     if (count) count.textContent = left[n];
     if (held && item === n) held.textContent = left[n];
   };
+  window.itemStock = (n, v) => { if (v !== undefined) { left[n] = v; show(n); } return left[n]; };
   window.refillItems = () => { if (window.refillAmmo) refillAmmo(); for (const n in START) { left[n] = START[n]; show(+n); } };
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:5;padding:6px 16px;background:#000b;color:#fff;font:700 18px system-ui,sans-serif;pointer-events:none';
   bar.hidden = true; document.body.appendChild(bar);
-  let using = 0, since = 0, wait = false;
+  let using = 0, since = 0, clicked = false; // one click uses it; switching away cancels
+  addEventListener('mousedown', e => { if (e.button === 0 && e.target === renderer.domElement) clicked = true; });
   setInterval(() => {
-    if (!mining) wait = false; // let go before using another
-    const n = item, need = n === 4 ? vitals.hp < 100 : n === 5 && vitals.shield < 100;
-    const ok = mining && !wait && need && left[n] > 0 && !building && !editing && !window.inLobby;
-    if (!ok) { using = 0; bar.hidden = true; return; }
-    if (using !== n) { using = n; since = performance.now(); }
-    const time = n === 4 ? 5 : 3, remain = time - (performance.now() - since) / 1000;
-    bar.hidden = false;
+    const busy = building || editing || window.inLobby;
+    if (using && (using !== item || busy)) using = 0;
+    if (!using && clicked && !busy && (item === 4 ? vitals.hp < 100 : item === 5 && vitals.shield < 100) && left[item] > 0) { using = item; since = performance.now(); }
+    clicked = false;
+    bar.hidden = !using;
+    if (!using) return;
+    const n = using, remain = (n === 4 ? 5 : 3) - (performance.now() - since) / 1000;
     bar.textContent = (n === 4 ? 'Using Med Kit ' : 'Drinking Shield Potion ') + Math.max(0, remain).toFixed(1) + 's';
     if (remain > 0) return;
     if (n === 4) setVitals(100, vitals.shield);
     else setVitals(vitals.hp, Math.min(100, vitals.shield + 50));
-    left[n]--; show(n); using = 0; wait = true; bar.hidden = true;
+    left[n]--; show(n); using = 0; bar.hidden = true; if (window.quest) quest('heal');
   }, 50);
+  window.refillItems();
   setVitals(88, 34);
 }
 </script>
