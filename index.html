@@ -172,7 +172,7 @@ const parseSkin = (id, done) => {
   new THREE.GLTFLoader().parse(data.buffer, '', gltf => done(gltf.scene), err => console.error(err));
 };
 window.mySkin = 'model';
-try { const saved = localStorage.getItem('skin'); if (SKINS.hasOwnProperty(saved)) mySkin = saved; } catch (e) {}
+try { const saved = localStorage.getItem('skin'); if (SKINS.hasOwnProperty(saved) && (saved !== 'midas' || localStorage.getItem('ownMidas'))) mySkin = saved; } catch (e) {}
 let wanted = mySkin;
 parseSkin(mySkin, useSkin);
 window.equipSkin = id => {
@@ -227,6 +227,8 @@ window.loadSkin = (id, done) => {
     if (bones.length) bones.forEach(b => box.expandByPoint(at(b))); else box.setFromObject(holder);
     const k = 4.2 / (box.max.y - box.min.y || 1), mid = box.getCenter(new THREE.Vector3());
     holder.scale.setScalar(k);
+    const feet = ['l', 'r'].map(s => find(new RegExp('^foot_' + s + '_\\d'))).filter(Boolean);
+    if (feet.length === 2) mid.x = (at(feet[0]).x + at(feet[1]).x) / 2;
     holder.position.set(-mid.x * k, -box.min.y * k, -mid.z * k);
     ready(holder);
   }));
@@ -277,6 +279,8 @@ function useSkin(model) {
   const k = 4.2 / (box.max.y - box.min.y || 1);
   const mid = box.getCenter(new THREE.Vector3());
   holder.scale.setScalar(k);
+  const feet = ['l', 'r'].map(n => find(new RegExp('^foot_' + n + '_\\d'))).filter(Boolean);
+  if (feet.length === 2) mid.x = (at(feet[0]).x + at(feet[1]).x) / 2;
   holder.position.set(-mid.x * k, -box.min.y * k, -mid.z * k);
 
   window.skinHolder = holder;
@@ -600,6 +604,7 @@ function buildItem() {
 // ===== Hands: reach for the grips, turn the palms and curl the fingers =====
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const hands = {};
+let handsOf = null;
 function findHands() {
   const bones = [];
   player.traverse(o => { if (o.isBone) bones.push(o); });
@@ -687,7 +692,9 @@ function holdIt() {
 }
 function placeGun() {
   if (!hand) return;
-  if (!hands.r) findHands();
+  if (handsOf !== window.skinHolder || !hands.r || hands.r.hand !== hand) { // new skin, so new hands, never an old skin's
+    handsOf = window.skinHolder; delete hands.l; delete hands.r; findHands();
+  }
   for (const s in hands) hands[s].rest.forEach(([bone, q]) => bone.quaternion.copy(q));
   player.updateMatrixWorld(true);
   const local = o => player.worldToLocal(at(o));
@@ -833,6 +840,11 @@ function loop() {
   const grounded = vy <= 0 && p.y <= floorY + 0.05;
   if (grounded && keys.Space) vy = JUMP;
   vy -= GRAVITY * dt;
+  // jumping up into stairs, floors or cones from underneath: your head hits them
+  if (vy > 0 && window.groundAt) {
+    const head = p.y + 4.2, roof = groundAt(p.x, p.z, head + vy * dt - 1.2); // highest surface the head would reach
+    if (roof >= head - 0.1) { p.y = Math.max(p.y, roof - 4.2); vy = 0; }
+  }
   p.y += vy * dt;
   if (vy <= 0 && p.y <= floorY + (grounded ? 0.6 : 0)) { p.y = floorY; vy = 0; }
   airborne = vy !== 0;
@@ -2821,12 +2833,13 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   showBucks();
   // under your name: green "Ready" while you're in a queue (the PLAY button is red CANCEL then)
   const ready = document.querySelector('#lb-name span');
-  new MutationObserver(() => {
-    const on = btn.classList.contains('lb-red');
+  const showReady = () => {
+    const on = btn.classList.contains('lb-red') || !!(duel && !duel.live);
     ready.textContent = on ? 'Ready' : 'Not Ready';
     ready.style.color = on ? '#4cff5a' : '';
     msg.style.top = on ? '80%' : ''; // keep the queue message off your name
-  }).observe(btn, {attributes: true, attributeFilter: ['class']});
+  };
+  new MutationObserver(showReady).observe(btn, {attributes: true, attributeFilter: ['class']});
   const send = (ch, event, payload = {}) => ch.send({type: 'broadcast', event, payload});
 
   const health = (hp, shield) => window.setVitals(hp, shield);
@@ -2924,7 +2937,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   }
 
   function begin(d) {
-    clearTimeout(d.wait); d.live = true; say('Fight!', 1500); document.getElementById('players').textContent = 2;
+    clearTimeout(d.wait); d.live = true; showReady(); say('Fight!', 1500); document.getElementById('players').textContent = 2;
     play.call(btn, {currentTarget: btn});
     clearBuilds(); health(100, 100); window.refillItems();
     const side = d.first ? 1 : -1; // opposite ends of the V
@@ -2957,7 +2970,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   function end(won, text) {
     const d = duel;
     if (!d) return;
-    duel = null; window.oppHit = window.onShot = window.onDrop = window.onTake = null; document.getElementById('inv').hidden = true;
+    duel = null; showReady(); window.oppHit = window.onShot = window.onDrop = window.onTake = null; document.getElementById('inv').hidden = true;
     dummy.position.set(0, 0, -12); dummy.rotation.y = 0; // the 1v1 opponent goes back to being the practice mannequin
     wearSkin(dummy, 'model');
     document.getElementById('players').textContent = 1; clearTimeout(d.wait); clearInterval(d.loop); db.removeChannel(d.ch);
@@ -3420,12 +3433,14 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     const ch = db.channel('zonewars-queue', {config: {presence: {key: id}}});
     const q = queue = {ch, at: Date.now()};
     button(true); say('Joining the queue…');
-    const waiting = () => Object.entries(ch.presenceState()).map(([key, v]) => ({key, at: v[0].at})).sort((a, b) => a.at - b.at || (a.key < b.key ? -1 : 1));
+    const waiting = () => Object.entries(ch.presenceState()).map(([key, v]) => ({key, at: v[0].at, away: v[v.length - 1].away})).filter(p => !p.away).sort((a, b) => a.at - b.at || (a.key < b.key ? -1 : 1));
     ch.on('broadcast', {event: 'go'}, ({payload}) => { if (queue === q && payload.players.includes(id)) begin(payload); })
       .subscribe(status => {
         if (queue !== q) return;
         if (status !== 'SUBSCRIBED') { if (status !== 'CLOSED') { stopQueue(); say('Could not connect. Try again.', 4000); } return; }
-        ch.track({at: q.at});
+        const track = () => ch.track({at: q.at, away: document.hidden});
+        track();
+        document.addEventListener('visibilitychange', () => { if (queue === q) track(); });
         q.timer = setInterval(() => {
           const list = waiting();
           if (!list.length) return;
@@ -3607,6 +3622,127 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   window.refillItems = (...args) => { refill(...args); have.fill(START); show(); };
   setInterval(show, 100); // the piece counters follow the chosen material
   show();
+}
+</script>
+<!-- ===== Item shop ===== -->
+<style>
+#is{position:fixed;inset:0;z-index:55;overflow:hidden;background:linear-gradient(#0b4f9e 0%,#2a86c8 45%,#155089 75%,#0a2446 100%);color:#fff;font-family:'Shop Font',system-ui,sans-serif;letter-spacing:.02em}
+#is[hidden]{display:none}
+#is-stage{position:absolute;left:50%;top:50%;width:1280px;height:720px}
+#is button{font:inherit;color:inherit;cursor:pointer;letter-spacing:inherit}
+#is button:focus-visible{outline:3px solid #ffe619;outline-offset:2px}
+.is-card{position:absolute;border:4px solid var(--e);background:radial-gradient(circle at 50% 35%,var(--l),var(--d));box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;overflow:hidden}
+#is .is-card{padding:0}
+.is-green{--e:#6fd13a;--l:#5db82c;--d:#1d4f12}.is-blue{--e:#4fc4ff;--l:#2f8fe0;--d:#123a78}.is-purple{--e:#d07bff;--l:#a94fe0;--d:#48196e}
+#is nav{position:absolute;left:310px;top:14px;display:flex;gap:6px}
+#is nav button{border:0;background:none;font-family:Burbank,'Barlow Condensed','Arial Narrow',Impact,sans-serif;font-size:18px;letter-spacing:normal;white-space:nowrap;padding:6px 13px;text-shadow:0 1px 2px #0008}
+#is nav button.on{background:#fff;color:#123;text-shadow:none}
+#is-foot{position:absolute;left:-1000px;right:-1000px;top:676px;height:600px;background:#06105a}
+#is #is-bucks{position:absolute;left:1096px;top:12px;min-width:110px;height:38px;font-size:22px;background:#0b3fd0;border:2px solid #49a6ff}
+#is-bucks img{height:24px;vertical-align:-4px}
+#is-msg{position:absolute;left:0;right:0;top:685px;text-align:center;font-size:22px;color:#f7ee32}
+.is-head{position:absolute;top:90px;height:38px;line-height:38px;padding-left:12px;box-sizing:border-box;background:#ffffff30;font-size:24px}
+.is-card img{position:absolute;left:0;top:0;width:100%;height:calc(100% - 44px);object-fit:contain}
+.is-card span{position:relative;background:#0b1030a8;padding:6px 4px;font-size:30px;line-height:1.05}
+.is-card small{display:block;font-size:16px;opacity:.75}
+.is-card b{position:relative;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;background:#080b28;font-weight:400;font-size:24px}
+.is-card b img{position:static;width:26px;height:26px}
+.is-soon{justify-content:center;align-items:center;font-size:24px;opacity:.55}
+#is-new{position:absolute;left:72px;top:130px;background:#f0486a;padding:5px 16px;font-style:normal;font-size:22px;transform:rotate(-3deg);pointer-events:none}
+#is-got{position:absolute;inset:0;z-index:2;background:radial-gradient(circle at 50% 45%,#2a9be8,#1668c8 55%,#153f9e)}
+#is-got[hidden]{display:none}
+#is-got-stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;text-align:center}
+#is-got-stage>*{position:absolute}
+#is-got h1,#is-got h2{margin:0;font-weight:400;font-size:42px}
+#is-got p{margin:6px 0;font-size:17px;color:#bdf3ff}
+#is-got em{font-style:normal;background:#8d2fd6;border:2px solid #e58bff;padding:1px 10px;margin-left:10px}
+#is-got-pic{left:365px;top:70px;width:550px;height:642px}
+#is-got-foot{left:-1000px;right:-1000px;top:676px;height:600px;background:#10127a}
+#is #is-got button{top:604px;width:180px;height:46px;font-size:22px;background:#1690e0;border:4px solid #35d3f7;color:#aef6ff}
+</style>
+<div id="is" role="dialog" aria-label="Item shop" hidden><div id="is-stage"><nav></nav>
+  <div id="is-foot"></div><button id="is-bucks" aria-label="V-Bucks"></button><div id="is-msg" role="status"></div>
+  <div class="is-head" style="left:82px;width:616px">FEATURED ITEMS</div><div class="is-head" style="left:742px;width:456px">DAILY ITEMS</div>
+  <button class="is-card is-purple" id="is-midas" style="left:82px;top:140px;width:300px;height:500px"><img alt="Outlaw Midas"><span>OUTLAW MIDAS<small>Outfit</small></span><b></b></button>
+  <div class="is-card is-blue is-soon" style="left:398px;top:140px;width:300px;height:500px">COMING SOON</div>
+  <div class="is-card is-blue is-soon" style="left:742px;top:140px;width:220px;height:242px">COMING SOON</div>
+  <div class="is-card is-blue is-soon" style="left:978px;top:140px;width:220px;height:242px">COMING SOON</div>
+  <div class="is-card is-blue is-soon" style="left:742px;top:398px;width:220px;height:242px">COMING SOON</div>
+  <div class="is-card is-blue is-soon" style="left:978px;top:398px;width:220px;height:242px">COMING SOON</div>
+  <em id="is-new">NEW!</em>
+</div>
+<div id="is-got" hidden><div id="is-got-stage">
+  <div id="is-got-foot"></div><img id="is-got-pic" alt="Outlaw Midas">
+  <div style="left:60px;top:264px;width:310px"><h1>ITEM ACQUIRED</h1><p>Thanks for shopping in the Item Shop!</p></div>
+  <div style="left:830px;top:232px;width:380px">OUTFIT<em>EPIC</em><h2>OUTLAW MIDAS</h2><p>Everything he wears has a touch of gold.</p></div>
+  <button id="is-equip" style="left:454px">EQUIP</button><button id="is-claim" style="left:646px">CLAIM</button>
+</div></div></div>
+<script>
+{
+  const q = id => document.getElementById(id), shop = q('is');
+  const real = [...document.querySelectorAll('#lb-lobby .lb-nav button')];
+  const open = real.find(b => b.textContent === 'ITEM SHOP');
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const owned = () => !!get('ownMidas');
+  const card = document.querySelector('#lk-grid [data-skin="midas"]');
+  const thumb = id => document.querySelector('#lk-grid [data-skin="' + id + '"] img').src;
+  let sure = false;
+  const gap = document.createElement('div');
+  card.after(gap);
+  const draw = () => {
+    card.hidden = !owned(); // Midas is only in the locker once bought
+    q('is-bucks').innerHTML = q('lb-bucks').innerHTML;
+    gap.hidden = owned(); // keeps the locker at 15 slots
+    const price = q('is-midas').querySelector('b');
+    price.textContent = owned() ? 'OWNED' : sure ? 'TAP AGAIN TO BUY' : '500';
+    if (!owned() && !sure) { const coin = q('lb-bucks').querySelector('img').cloneNode(); coin.alt = 'V-Bucks'; price.prepend(coin); }
+  };
+  q('is-midas').querySelector('img').src = thumb('midas');
+  // full-body picture of your Midas model, taken once
+  let shot = false;
+  const picture = () => {
+    if (shot) return; shot = true;
+    loadSkin('midas', holder => {
+      const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
+      r.outputEncoding = THREE.sRGBEncoding; r.setSize(600, 700);
+      const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 6 / 7, 0.1, 100);
+      cam.position.set(0, 2.2, 9); cam.lookAt(0, 2.15, 0);
+      const lamp = new THREE.DirectionalLight(0xffffff, 0.6); lamp.position.set(3, 6, 8);
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x556688, 0.9), lamp, copySkin(holder));
+      r.render(sc, cam);
+      q('is-midas').querySelector('img').src = r.domElement.toDataURL();
+      r.dispose(); r.forceContextLoss();
+    });
+  };
+  const say = t => q('is-msg').textContent = t;
+  open.onclick = () => { sure = false; say(''); q('is-got').hidden = true; draw(); shop.hidden = false; picture(); };
+  q('is-midas').onclick = () => {
+    if (owned()) return say('Equip him in your locker');
+    const bucks = +get('vbucks') || 0;
+    if (bucks < 500) return say('You need ' + (500 - bucks) + ' more V-Bucks');
+    if (!sure) { sure = true; return draw(); }
+    try { localStorage.setItem('vbucks', bucks - 500); localStorage.setItem('ownMidas', '1'); }
+    catch (e) { return say('Could not save the purchase'); }
+    if (window.showBucks) showBucks();
+    say(''); draw();
+    q('is-got-pic').src = q('is-midas').querySelector('img').src;
+    q('is-got').hidden = false; q('is-claim').focus();
+  };
+  q('is-bucks').onclick = () => go('V-BUCKS');
+  q('is-claim').onclick = () => q('is-got').hidden = true;
+  q('is-equip').onclick = () => { card.click(); q('is-got').hidden = true; say('Outlaw Midas equipped'); };
+  const go = name => { shop.hidden = true; real.find(b => b.textContent === name).click(); };
+  for (const b of real) {
+    const tab = document.createElement('button');
+    tab.textContent = b.textContent;
+    if (b === open) tab.className = 'on';
+    else tab.onclick = () => { shop.hidden = true; b.click(); };
+    shop.querySelector('nav').appendChild(tab);
+  }
+  // close if a match starts while you're browsing
+  new MutationObserver(() => { if (q('lb-lobby').hidden) shop.hidden = true; }).observe(q('lb-lobby'), {attributes: true, attributeFilter: ['hidden']});
+  const fit = () => { for (const id of ['is-stage', 'is-got-stage']) q(id).style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1280, innerHeight / 720) + ')'; };
+  addEventListener('resize', fit); fit(); draw();
 }
 </script>
 </body>
