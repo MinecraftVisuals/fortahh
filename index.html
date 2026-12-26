@@ -2203,7 +2203,9 @@ function spotFor() {
   const q = Math.round(yaw / (Math.PI / 2) - quarter) * Math.PI / 2;
   const mid = v => (Math.floor((v + SIZE / 2) / TILE) + 0.5) * TILE - SIZE / 2;
   const p = player.position;
-  return {x: mid(p.x - Math.sin(yaw) * 6), y: level(), z: mid(p.z - Math.cos(yaw) * 6), turn: q};
+  // looking up puts a floor or cone over your head; straight up means the tile you're on
+  const above = (piece === 1 || piece === 3) && pitch < -0.25, reach = above && pitch < -0.8 ? 0 : 6;
+  return {x: mid(p.x - Math.sin(yaw) * reach), y: level() + (above ? WALL_H : 0), z: mid(p.z - Math.cos(yaw) * reach), turn: q};
 }
 const ghostMat = new THREE.MeshBasicMaterial({color: 0x6f9bff, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide});
 const ghosts = {};
@@ -2787,6 +2789,12 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   window.gone = new Set();
   const sync = () => { slots().forEach((s, i) => s.classList.toggle('gone', gone.has(i))); drawInv(); };
   window.spawnDrop = d => {
+    if (d.t !== 'a' && d.n >= 1 && d.n <= 3) { // guns lie there as their 3D model
+      const held = item; item = d.n; buildItem();
+      const mesh = gun.clone(); item = held; buildItem();
+      mesh.visible = true; mesh.position.set(d.x, d.y + 0.8, d.z); mesh.rotation.set(0, 0, 0); scene.add(mesh);
+      drops.set(d.id, {...d, mesh}); return;
+    }
     let src = d.t === 'a' ? ammoIcon(d.n) : null;
     if (!src) {
       const icon = slots()[d.n].querySelector('img, svg');
@@ -3920,6 +3928,92 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     if (box.children.length > 4) box.firstChild.remove();
     setTimeout(() => row.remove(), 6000);
   }).subscribe();
+}
+</script>
+
+<!-- ===== Touch controls (phones and tablets) ===== -->
+<style>
+#touch{position:fixed;inset:0;z-index:30;pointer-events:none;font:700 2.6vmin system-ui,sans-serif}
+#touch[hidden]{display:none}
+#touch div{position:absolute;box-sizing:border-box;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;width:10vmin;height:10vmin;border-radius:50%;background:#0008;border:2px solid #fffa;color:#fff}
+#touch div.down{background:#fff6}
+#touch .big{width:16vmin;height:16vmin}
+#touch #stick{left:6vmin;bottom:22vmin;width:28vmin;height:28vmin}
+#touch #knob{pointer-events:none;width:12vmin;height:12vmin;background:#fff8}
+#touch.inv div:not([data-code="Tab"]),#touch.map div:not([data-code="KeyM"]){display:none}
+body.touch #lockhint{display:none!important}
+</style>
+<div id="touch" hidden><div id="stick" aria-label="Move"><div id="knob"></div></div></div>
+<script>
+if (matchMedia('(pointer: coarse)').matches) {
+  const root = document.getElementById('touch'), canvas = renderer.domElement, held = new Map();
+  document.body.classList.add('touch');
+  canvas.requestPointerLock = null; // phones have no mouse to lock
+  // stops a tap on the screen from also counting as a mouse click
+  canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') e.preventDefault(); });
+  const key = (code, down) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, bubbles: true, cancelable: true}));
+  const mouse = (button, down) => canvas.dispatchEvent(new MouseEvent(down ? 'mousedown' : 'mouseup', {button, bubbles: true, cancelable: true}));
+
+  // label, position, key code or mouse button, big
+  [['Fire', 'right:5vmin;bottom:43vmin', 0, true], ['Jump', 'right:24vmin;bottom:41vmin', 'Space', true],
+   ['Aim', 'right:6vmin;bottom:60vmin', 2], ['Reload', 'right:20vmin;bottom:58vmin', 'KeyR'],
+   ['Crouch', 'right:42vmin;bottom:42vmin', 'ControlLeft'], ['Use', 'right:34vmin;bottom:56vmin', 'KeyE'],
+   ['Menu', 'left:3vmin;top:3vmin', 'Escape'], ['Bag', 'left:15vmin;top:3vmin', 'Tab'], ['Map', 'left:27vmin;top:3vmin', 'KeyM'],
+   ['Pick', 'left:3vmin;top:15vmin', 'KeyQ'], ['Wall', 'left:15vmin;top:15vmin', 'KeyZ'], ['Floor', 'left:27vmin;top:15vmin', 'KeyX'],
+   ['Stair', 'left:39vmin;top:15vmin', 'KeyC'], ['Cone', 'left:51vmin;top:15vmin', 'KeyV'], ['Edit', 'left:63vmin;top:15vmin', 'KeyF']
+  ].forEach(([label, place, action, big]) => {
+    const b = document.createElement('div');
+    b.textContent = label; b.style.cssText = place; b.dataset.code = action; if (big) b.className = 'big';
+    let last = null;
+    const release = () => {
+      if (!held.delete(b)) return;
+      b.classList.remove('down'); last = null;
+      if (typeof action === 'string') key(action, false); else if (action === 0) mouse(0, false);
+    };
+    b.onpointerdown = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (held.has(b)) return;
+      b.setPointerCapture(e.pointerId); held.set(b, release); b.classList.add('down');
+      last = {x: e.clientX, y: e.clientY};
+      if (typeof action === 'string') key(action, true);
+      else if (action === 0) mouse(0, true);
+      else mouse(2, !aiming); // Aim: tap on, tap off
+    };
+    // slide your thumb on Fire to aim while shooting
+    if (action === 0) b.onpointermove = e => { if (!last) return; look(e.clientX - last.x, e.clientY - last.y); last = {x: e.clientX, y: e.clientY}; };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = release;
+    root.appendChild(b);
+  });
+
+  // joystick: push to walk, push to the edge to sprint
+  const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+  let finger = null;
+  const down = {};
+  const set = (code, on) => { if (!!down[code] !== on) { down[code] = on; key(code, on); } };
+  const steer = (x, y) => {
+    const far = Math.hypot(x, y);
+    set('KeyW', y < -0.3); set('KeyS', y > 0.3); set('KeyA', x < -0.3); set('KeyD', x > 0.3);
+    set('ShiftLeft', far > 0.95);
+    const k = knob.offsetWidth * 0.6 / Math.max(1, far);
+    knob.style.translate = x * k + 'px ' + y * k + 'px';
+  };
+  const move = e => {
+    if (e.pointerId !== finger) return;
+    const r = stick.getBoundingClientRect();
+    steer((e.clientX - r.left - r.width / 2) / (r.width / 2), (e.clientY - r.top - r.height / 2) / (r.height / 2));
+  };
+  const stop = () => { finger = null; steer(0, 0); };
+  stick.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); finger = e.pointerId; stick.setPointerCapture(finger); move(e); };
+  stick.onpointermove = move;
+  stick.onpointerup = stick.onpointercancel = e => { if (e.pointerId === finger) stop(); };
+
+  setInterval(() => {
+    const hide = !!(window.inLobby || document.querySelector('#gamemenu.open, #settings.open'));
+    if (hide && !root.hidden) { held.forEach(release => release()); stop(); }
+    root.hidden = hide;
+    root.classList.toggle('map', !!document.querySelector('#bigmap.open'));
+    root.classList.toggle('inv', !document.getElementById('inv').hidden);
+  }, 100);
 }
 </script>
 </body>
