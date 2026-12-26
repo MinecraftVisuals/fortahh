@@ -1918,7 +1918,7 @@ equip(0);
   document.getElementById('back').onclick = () => box.classList.remove('open');
 }
 </script>
-<div id="gamemenu"><nav aria-label="Menu"><h2>&#8801; MENU</h2><button class="">SETTINGS</button><button class="off" disabled>REPORTING / FEEDBACK</button><button class="off" disabled>CODE OF CONDUCT</button><button class="off" disabled>SUPPORT</button><button class="off" disabled>LEGAL</button><button class="">CREDITS</button><button class="off" disabled>PARENTAL CONTROLS</button><button class="off" disabled>SELECT GAME MODE</button><button class="off" disabled>LEAVE PARTY</button><button class="red exit">EXIT</button></nav></div>
+<div id="gamemenu"><nav aria-label="Menu"><h2>&#8801; MENU</h2><button class="">SETTINGS</button><button class="off" disabled>REPORTING / FEEDBACK</button><button class="off" disabled>CODE OF CONDUCT</button><button class="">SUPPORT</button><button class="off" disabled>LEGAL</button><button class="">CREDITS</button><button class="off" disabled>PARENTAL CONTROLS</button><button class="off" disabled>SELECT GAME MODE</button><button class="off" disabled>LEAVE PARTY</button><button class="red exit">EXIT</button></nav></div>
 <script>
 // ===== Menu: Esc opens / closes =====
 {
@@ -1957,6 +1957,10 @@ equip(0);
   }, true);
   for (const type of ['pointerdown', 'wheel'])
     addEventListener(type, e => { if (isOpen()) e.stopImmediatePropagation(); }, {capture: true, passive: true});
+  [...menu.querySelectorAll('button')].find(b => b.textContent === 'SUPPORT').onclick = e => {
+    e.currentTarget.blur();
+    window.open('https://discord.gg/QBJ25fTDve', '_blank', 'noopener'); // opens in a new tab, the game stays open
+  };
   [...menu.querySelectorAll('button')].find(b => b.textContent === 'CREDITS').onclick = e => {
     e.currentTarget.blur();
     alert('Made By Dylan!');
