@@ -3900,5 +3900,27 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   };
 }
 </script>
+
+<!-- ===== Announcements from send.html ===== -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<style>#says{position:fixed;left:50%;top:9%;transform:translateX(-50%);width:92vw;z-index:100;pointer-events:none}
+.say{font:700 30px 'Comic Neue','Comic Sans MS',cursive;color:#fff;text-align:center;overflow-wrap:anywhere;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000}
+.say b{color:#ff2b2b;margin-right:.4em}</style>
+<div id="says" aria-live="polite"></div>
+<script>
+{
+  const db = window.supabase && supabase.createClient('https://phogzstarqpmajnruhco.supabase.co', 'sb_publishable_T2_qBQtdPp5Kzl8Dzvf_Bg_tqjhwNKN');
+  if (db) db.channel('announce').on('broadcast', {event: 'say'}, ({payload}) => {
+    const row = document.createElement('div'), who = document.createElement('b');
+    row.className = 'say';
+    who.textContent = String(payload.name || '').slice(0, 20) + ':';
+    row.append(who, String(payload.text || '').slice(0, 120));
+    const box = document.getElementById('says');
+    box.append(row);
+    if (box.children.length > 4) box.firstChild.remove();
+    setTimeout(() => row.remove(), 6000);
+  }).subscribe();
+}
+</script>
 </body>
 </html>
