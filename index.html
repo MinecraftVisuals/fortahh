@@ -803,6 +803,9 @@ let vy = 0, stamina = 1, speed = SPEED;
 let airborne = false;
 let slideT = 0, slideK = 0, ctrlWas = false; // slide: time left, pose blend
 const SLIDE_TIME = 1;
+const CROUCH_SPEED = 0.6; // how fast you move crouched, next to normal (1)
+let crouchK = 0; // crouch pose blend
+const crouchTurn = new THREE.Quaternion();
 const clock = new THREE.Clock();
 function loop() {
   window.nextFrame ? nextFrame(loop) : requestAnimationFrame(loop);
@@ -819,10 +822,12 @@ function loop() {
   speed = sprinting ? SPEED * 1.55 : SPEED;
 
   const ctrl = !!keys.ControlLeft;
-  if (ctrl && !ctrlWas && (f || r) && !airborne) slideT = SLIDE_TIME;
+  if (ctrl && !ctrlWas && sprinting && !airborne) slideT = SLIDE_TIME; // only a sprint can slide
   ctrlWas = ctrl;
   slideT = ctrl && (f || r) ? Math.max(0, slideT - dt) : 0;
   if (slideT > 0) speed = SPEED * (1 + 0.9 * slideT / SLIDE_TIME);
+  const crouching = ctrl && slideT === 0 && !airborne; // Ctrl without a slide
+  if (crouching) speed = SPEED * CROUCH_SPEED;
 
   if (f || r) {
     const len = Math.hypot(f, r);
@@ -864,7 +869,15 @@ function loop() {
   player.rotation.order = 'YXZ';
   player.rotation.x = -0.4 * slideK;
   if (slideK > 0.01) for (const [n, a] of [['thigh_l', -1.3], ['calf_l', 0.2], ['thigh_r', -0.9], ['calf_r', 2], ['foot_l', 0], ['foot_r', -0.3]]) bend(n, a * slideK);
-  const drop = 1.3 * slideK;
+  crouchK += ((crouching ? 1 : 0) - crouchK) * Math.min(1, dt * 12);
+  if (crouchK > 0.01 && joints) { // bent knees, with small steps while moving
+    const swing = 0.35 * Math.sin(step) * walk;
+    for (const [n, a] of [['thigh_l', -0.95 - swing], ['thigh_r', -0.95 + swing], ['calf_l', 1.65], ['calf_r', 1.65], ['foot_l', -0.7], ['foot_r', -0.7]]) {
+      const j = joints[n];
+      if (j) j.bone.quaternion.slerp(crouchTurn.setFromAxisAngle(j.axis, a).multiply(j.rest), crouchK);
+    }
+  }
+  const drop = 1.3 * slideK + 0.65 * crouchK;
   p.y -= drop; // lowered for drawing only
   placeGun();
   updateTrail(dt);
@@ -3656,7 +3669,8 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
 #is-got h1,#is-got h2{margin:0;font-weight:400;font-size:42px}
 #is-got p{margin:6px 0;font-size:17px;color:#bdf3ff}
 #is-got em{font-style:normal;background:#8d2fd6;border:2px solid #e58bff;padding:1px 10px;margin-left:10px}
-#is-got-pic{left:365px;top:70px;width:550px;height:642px}
+#is-got-pic{left:365px;top:70px;width:550px;height:642px;touch-action:none;cursor:grab}
+#is-got-pic:active{cursor:grabbing}
 #is-got-foot{left:-1000px;right:-1000px;top:676px;height:600px;background:#10127a}
 #is #is-got button{top:604px;width:180px;height:46px;font-size:22px;background:#1690e0;border:4px solid #35d3f7;color:#aef6ff}
 </style>
@@ -3672,7 +3686,7 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
   <em id="is-new">NEW!</em>
 </div>
 <div id="is-got" hidden><div id="is-got-stage">
-  <div id="is-got-foot"></div><img id="is-got-pic" alt="Outlaw Midas">
+  <div id="is-got-foot"></div><canvas id="is-got-pic" aria-label="Outlaw Midas, drag to spin"></canvas>
   <div style="left:60px;top:264px;width:310px"><h1>ITEM ACQUIRED</h1><p>Thanks for shopping in the Item Shop!</p></div>
   <div style="left:830px;top:232px;width:380px">OUTFIT<em>EPIC</em><h2>OUTLAW MIDAS</h2><p>Everything he wears has a touch of gold.</p></div>
   <button id="is-equip" style="left:454px">EQUIP</button><button id="is-claim" style="left:646px">CLAIM</button>
@@ -3725,10 +3739,39 @@ updatePreview = () => { oldPreview(); if (pedit) { building = true; if (pedit.dr
     catch (e) { return say('Could not save the purchase'); }
     if (window.showBucks) showBucks();
     say(''); draw();
-    q('is-got-pic').src = q('is-midas').querySelector('img').src;
-    q('is-got').hidden = false; q('is-claim').focus();
+    q('is-got').hidden = false; showSpin(); q('is-claim').focus();
   };
   q('is-bucks').onclick = () => go('V-BUCKS');
+  // Midas on the reward screen, live in 3D: drag left or right to spin him
+  let spin = null;
+  const showSpin = () => {
+    if (!spin) {
+      const view = new THREE.WebGLRenderer({canvas: q('is-got-pic'), antialias: true, alpha: true});
+      view.outputEncoding = THREE.sRGBEncoding; view.setPixelRatio(Math.min(devicePixelRatio, 2)); view.setSize(550, 642, false);
+      const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 550 / 642, 0.1, 100), turner = new THREE.Group();
+      cam.position.set(0, 2.2, 9); cam.lookAt(0, 2.15, 0);
+      const lamp = new THREE.DirectionalLight(0xffffff, 0.6); lamp.position.set(3, 6, 8);
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x556688, 0.9), lamp, turner);
+      spin = {view, sc, cam, turner};
+      loadSkin('midas', holder => turner.add(copySkin(holder)));
+    }
+    spin.turner.rotation.y = 0;
+    const frame = () => {
+      if (shop.hidden || q('is-got').hidden) return;
+      spin.view.render(spin.sc, spin.cam); requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  // the lobby swallows pointerdown, so follow the pointer while its button is held
+  let lastX = null;
+  const drag = q('is-got-pic');
+  drag.onpointermove = e => {
+    if (!(e.buttons & 1)) { lastX = null; return; }
+    drag.setPointerCapture(e.pointerId);
+    if (lastX !== null && spin) spin.turner.rotation.y += (e.clientX - lastX) * 0.012;
+    lastX = e.clientX;
+  };
+  drag.onpointerup = drag.onpointercancel = drag.onpointerleave = () => lastX = null;
   q('is-claim').onclick = () => q('is-got').hidden = true;
   q('is-equip').onclick = () => { card.click(); q('is-got').hidden = true; say('Outlaw Midas equipped'); };
   const go = name => { shop.hidden = true; real.find(b => b.textContent === name).click(); };
